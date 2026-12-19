@@ -27,7 +27,6 @@ parse_input(Numbers) :-
 add_key(Key, Assoc, NewAssoc) :-
     get_assoc(Key, Assoc, Value) -> put_assoc(Key, Assoc, (Value + 1), NewAssoc); put_assoc(Key, Assoc, 1, NewAssoc).
 
-
 % from https://stackoverflow.com/a/27161196
 take(N, _, Xs) :- N =< 0, !, N =:= 0, Xs = [].
 take(_, [], []).
