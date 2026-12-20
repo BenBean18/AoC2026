@@ -1,7 +1,8 @@
 :- use_module(library(readutil)).
 :- use_module(library(strings)).
 :- use_module(library(apply)).
-:- use_module(library(assoc)). % hehe (AVL tree-based according to docs!)
+% :- use_module(library(assoc)). % hehe (AVL tree-based according to docs!)
+:- include("../utilities/HashMap.pl").
 
 parse_input(Numbers) :-
     open("input.txt", read, Input),
@@ -25,7 +26,7 @@ parse_input(Numbers) :-
 % Goal(+ListValue, +Accumulator, +Output)
 
 add_key(Key, Assoc, NewAssoc) :-
-    get_assoc(Key, Assoc, Value) -> put_assoc(Key, Assoc, (Value + 1), NewAssoc); put_assoc(Key, Assoc, 1, NewAssoc).
+    get_assoc_hm(Key, Assoc, Value) -> put_assoc_hm(Key, Assoc, (Value + 1), NewAssoc); put_assoc_hm(Key, Assoc, 1, NewAssoc).
 
 % from https://stackoverflow.com/a/27161196
 take(N, _, Xs) :- N =< 0, !, N =:= 0, Xs = [].
@@ -35,18 +36,18 @@ take(N, [X|Xs], [X|Ys]) :- M is N-1, take(M, Xs, Ys).
 mul(A, B, AB) :- AB is A*B.
 
 part1(Numbers, Answer) :-
-    empty_assoc(Empty),
+    empty_assoc_hm(Empty),
     foldl(add_key, Numbers, Empty, Assoc),
-    assoc_to_list(Assoc, Pairs),
+    assoc_to_list_hm(Assoc, Pairs),
     sort(2, >=, Pairs, SortedPairs), % oop this is one indexed, we want the second element of the pair (occurrence count, not the actual number)
     take(3, SortedPairs, TopThree),
     pairs_keys(TopThree, TopThreeKeys),
     foldl(mul, TopThreeKeys, 1, Answer).
 
 part2(Numbers, Answer) :-
-    empty_assoc(Empty),
+    empty_assoc_hm(Empty),
     foldl(add_key, Numbers, Empty, Assoc),
-    assoc_to_list(Assoc, Pairs),
+    assoc_to_list_hm(Assoc, Pairs),
     sort(2, =<, Pairs, SortedPairs), % oop this is one indexed, we want the second element of the pair (occurrence count, not the actual number)
     take(3, SortedPairs, TopThree),
     pairs_keys(TopThree, TopThreeKeys),
