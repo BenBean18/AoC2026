@@ -48,7 +48,7 @@ load_factor((_-0-_), 1).
 load_factor((_-N-S), LF) :-
     LF is float(S) / float(N).
 
-to_pairs_hm__((_-N-S), N, []).
+to_pairs_hm__((_-N-_), N, []).
 to_pairs_hm__((HashMap-N-S), I, PairList) :-
     I0 is I+1,
     array_get(I, ThisBucket, HashMap),
@@ -62,10 +62,13 @@ list_to_hm(N, PairList, HM) :-
     empty_hm(N, Empty),
     foldl(put_pair_hm, PairList, Empty, HM).
 
+id(A, A).
+
 rehash_if_needed((OldHM-OldN-OldS), NewHM) :-
-    load_factor((OldHM-OldN-OldS)) > 0.5 ->
-        print("resize"), assoc_to_list_hm((OldHM-OldN-OldS), PairList), list_to_hm(OldN * 2, PairList, NewHM);
-        NewHM is (OldHM-OldN-OldS).
+    load_factor((OldHM-OldN-OldS), LF),
+    LF > 0.5 ->
+        assoc_to_list_hm((OldHM-OldN-OldS), PairList), NewN is OldN * 2, list_to_hm(NewN, PairList, NewHM);
+        id((OldHM-OldN-OldS), NewHM).
 
 % Helper function to insert into a bucket (or replace if there already)
 replace(K, V, [], [(K-V)]).
@@ -85,9 +88,9 @@ put_assoc_hm_(Key, (HashMap-N-_), Value) :-
     array_set(B, NewBucket, HashMap).
     % array_set(B, [(Key-Value)|Bucket], HashMap).
 
-put_assoc_hm(Key, (HashMap-N-S), Value, (HashMap-N-(S+1))) :-
-    put_assoc_hm_(Key, (HashMap-N-S), Value).
-    % rehash_if_needed((HashMap-N-(S+1)), NewHM).
+put_assoc_hm(Key, (HashMap-N-S), Value, NewHM) :-
+    put_assoc_hm_(Key, (HashMap-N-S), Value),
+    rehash_if_needed((HashMap-N-(S+1)), NewHM).
 
 put_pair_hm((Key-Value), OldHM, NewHM) :-
     put_assoc_hm(Key, OldHM, Value, NewHM).
@@ -100,7 +103,7 @@ snd((_-B), B).
 head([H|_], H).
 head([], _) :- fail.
 
-get_assoc_hm(Key, (HashMap-N-S), Value) :-
+get_assoc_hm(Key, (HashMap-N-_), Value) :-
     hash_term(Key, Hash),
     B is Hash mod N,
     array_get(B, Bucket, HashMap),
